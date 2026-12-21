@@ -11,26 +11,42 @@
     .hidden {
       display: none;
     }
+
+    #mixerContainer {
+      display: flex;
+      width: 100%;
+      background-color: gray;
+    }
+
+    #mixerContainer .control {
+      padding: 0 1.5rem;
+    }
   </style>
 
 </head>
 <body>
   <button id="myButton">Click</button>
-  <label class="hidden" id="sliderLabelTemplate" for="sliderTemplate">Volume</label>
-  <input 
-    class="hidden"
-    id="sliderTemplate" 
-    type="range" 
-    name="volume" 
-    min="0"
-    max="1"
-    step="0.05"
-    >
+  <div id="mixerContainer">
+    <div class="control hidden" id="controlContainerTemplate">
+      <label id="sliderLabelTemplate" for="sliderTemplate">Volume</label>
+      <input 
+        id="sliderTemplate" 
+        type="range" 
+        orient="vertical"
+        name="volume" 
+        min="0"
+        max="1"
+        step="0.05"
+        value="1"
+        >
+    </div>
+  </div>
 
   <script>
     const NUM_PARTIALS = 4;
     const audioCtx = new AudioContext();
     let isPlaying = false;
+
 
     // an array of Control Objects
     /*
@@ -77,19 +93,19 @@
     for (i = 1; i <= NUM_PARTIALS; i++) {
       const frequency = 110 * i
 
-      const label = sliderLabelTemplate.cloneNode(true);
+      const controlContainer = controlContainerTemplate.cloneNode(true);
+      controlContainer.classList.remove("hidden");
+      const label = controlContainer.querySelector("label");
       label.textContent = `${i}`;
-      label.classList.remove("hidden");
       label.style = "display: block";
-      document.body.appendChild(label);
 
-      const slider = sliderTemplate.cloneNode(false);
+      const slider = controlContainer.querySelector("input");
       slider.id = `slider${i}`;
-      slider.classList.remove("hidden");
       slider.style = "display: block";
       label.htmlFor = slider.id;
       if (i !== 1) { slider.value = 0; }
-      document.body.appendChild(slider);
+
+      mixerContainer.appendChild(controlContainer);
 
       const control = {
         frequency: frequency, 
