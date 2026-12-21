@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="">
+  <title>Harmonic Mixer</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .hidden {
+      display: none;
+    }
+  </style>
+
+</head>
+<body>
+  <button id="myButton">Click</button>
+  <label class="hidden" id="sliderLabelTemplate" for="sliderTemplate">Volume</label>
+  <input 
+    class="hidden"
+    id="sliderTemplate" 
+    type="range" 
+    name="volume" 
+    min="0"
+    max="1"
+    step="0.05"
+    >
+
+  <script>
+    const NUM_PARTIALS = 4;
+    const audioCtx = new AudioContext();
+    let isPlaying = false;
+
+    // an array of Control Objects
+    /*
+      Control_Object {
+        frequency: number
+        amplitude: number string
+        oscillatorNode: pointer to OscillatorNode
+        gainNode: pointer to GainNode
+      }
+      */
+    const controls = [null];
+
+
+    function play() {
+      for (control of controls) {
+        if (control) {
+          const curOscillator = audioCtx.createOscillator();
+          curOscillator.frequency.setValueAtTime(control.frequency, 0);
+
+          // FIXME: amplitude gets really quiet
+          const curGain = audioCtx.createGain();
+          curGain.gain.setValueAtTime(control.amplitude, audioCtx.currentTime + 0.05);
+
+          curOscillator.connect(curGain).connect(audioCtx.destination);
+          control.oscillatorNode = curOscillator;
+          control.gainNode = curGain;
+
+          curOscillator.start();
+        }
+      }
+    }
+
+
+    function stop() {
+      for (control of controls) {
+        control?.oscillatorNode.stop();
+      }
+    }
+
+
+    myButton.addEventListener("click", () => {
+      isPlaying = !isPlaying;
+
+      if (isPlaying) {
+        play();
+      } else {
+        stop();
+      }
+    });
+
+
+    for (i = 1; i <= NUM_PARTIALS; i++) {
+      const frequency = 110 * i
+
+      const label = sliderLabelTemplate.cloneNode(true);
+      label.textContent = `${i}`;
+      label.classList.remove("hidden");
+      label.style = "display: block";
+      document.body.appendChild(label);
+
+      const slider = sliderTemplate.cloneNode(false);
+      slider.id = `slider${i}`;
+      slider.classList.remove("hidden");
+      slider.style = "display: block";
+      label.htmlFor = slider.id;
+      if (i !== 1) { slider.value = 0; }
+      document.body.appendChild(slider);
+
+      const control = {
+        frequency: frequency, 
+        amplitude: slider.value, 
+        oscillatorNode: null,
+        gainNode: null,
+      };
+      controls.push(control);
+
+      slider.addEventListener("input", (event) => {
+        const vol = event.target.value;
+        control.amplitude = vol;
+        control.gainNode?.gain.setValueAtTime(vol, audioCtx.currentTime + 0.05);
+      });
+    }
+    console.log(controls);
+  </script>
+</body>
+</html>
