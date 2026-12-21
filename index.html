@@ -45,14 +45,13 @@
 
 
     function play() {
-      for (control of controls) {
+      controls.forEach(control => {
         if (control) {
           const curOscillator = audioCtx.createOscillator();
           curOscillator.frequency.setValueAtTime(control.frequency, 0);
 
-          // FIXME: amplitude gets really quiet
           const curGain = audioCtx.createGain();
-          curGain.gain.setValueAtTime(control.amplitude, audioCtx.currentTime + 0.05);
+          curGain.gain.setValueAtTime(control.amplitude, audioCtx.currentTime);
 
           curOscillator.connect(curGain).connect(audioCtx.destination);
           control.oscillatorNode = curOscillator;
@@ -60,25 +59,18 @@
 
           curOscillator.start();
         }
-      }
+      });
     }
 
 
     function stop() {
-      for (control of controls) {
-        control?.oscillatorNode.stop();
-      }
+      controls.forEach(control => control?.oscillatorNode.stop());
     }
 
 
     myButton.addEventListener("click", () => {
       isPlaying = !isPlaying;
-
-      if (isPlaying) {
-        play();
-      } else {
-        stop();
-      }
+      if (isPlaying) play(); else stop(); 
     });
 
 
