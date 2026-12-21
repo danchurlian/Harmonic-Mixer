@@ -25,7 +25,7 @@
 
 </head>
 <body>
-  <button id="myButton">Click</button>
+  <button id="myButton">Play</button>
   <div id="mixerContainer">
     <div class="control hidden" id="controlContainerTemplate">
       <label id="sliderLabelTemplate" for="sliderTemplate">Volume</label>
@@ -86,7 +86,13 @@
 
     myButton.addEventListener("click", () => {
       isPlaying = !isPlaying;
-      if (isPlaying) play(); else stop(); 
+      if (isPlaying) {
+        myButton.textContent = "Stop";
+        play();
+      } else {
+        myButton.textContent = "Play";
+        stop();
+      } 
     });
 
 
