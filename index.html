@@ -26,6 +26,14 @@
 </head>
 <body>
   <button id="myButton">Play</button>
+
+  <input id="fundamentalInput" 
+    type="number" 
+    min="50" 
+    max="600"
+    value="110"
+    />
+
   <div id="mixerContainer">
     <div class="control hidden" id="controlContainerTemplate">
       <label id="sliderLabelTemplate" for="sliderTemplate">Volume</label>
@@ -38,7 +46,7 @@
         max="1"
         step="0.025"
         value="1"
-        >
+        />
     </div>
   </div>
 
@@ -46,11 +54,13 @@
     const NUM_PARTIALS = 16;
     const audioCtx = new AudioContext();
     let isPlaying = false;
+    let fundamentalHz = 110;
 
 
     // an array of Control Objects
     /*
       Control_Object {
+        partial: uint
         frequency: number
         amplitude: number string
         oscillatorNode: pointer to OscillatorNode
@@ -58,6 +68,15 @@
       }
       */
     const controls = [null];
+
+
+    function updateControlFreqs(newFundamentalHz) {
+      controls.forEach(control => {
+        if (control) {
+          control.frequency = newFundamentalHz * control.partial;
+        }
+      });
+    }
 
 
     function play() {
@@ -88,7 +107,14 @@
       isPlaying = !isPlaying;
       if (isPlaying) {
         myButton.textContent = "Stop";
+
+        const value = parseInt(fundamentalInput.value);
+        if (!Number.isNaN(value)) {
+          fundamentalHz = value;
+          updateControlFreqs(value);
+        }
         play();
+
       } else {
         myButton.textContent = "Play";
         stop();
@@ -97,7 +123,7 @@
 
 
     for (i = 1; i <= NUM_PARTIALS; i++) {
-      const frequency = 110 * i
+      const frequency = fundamentalHz * i
 
       const controlContainer = controlContainerTemplate.cloneNode(true);
       controlContainer.classList.remove("hidden");
@@ -114,6 +140,7 @@
       mixerContainer.appendChild(controlContainer);
 
       const control = {
+        partial: i,
         frequency: frequency, 
         amplitude: slider.value, 
         oscillatorNode: null,
