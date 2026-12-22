@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="css/style.css">
 
   <style>
+    body {
+      font-family: sans-serif;
+    }
+
     .hidden {
       display: none;
     }
@@ -25,6 +29,7 @@
 
 </head>
 <body>
+  <h1> Harmonic Mixer </h1>
   <button id="myButton">Play</button>
 
   <input id="fundamentalInput" 
@@ -33,6 +38,12 @@
     max="600"
     value="110"
     />
+
+  <p>
+    Each number represents the n'th harmonic of the fundamental frequency. 
+    The 1st harmonic is the fundamental frequency.
+    Use the slider to change the amplitudes of each harmonic.
+  </p>
 
   <div id="mixerContainer">
     <div class="control hidden" id="controlContainerTemplate">
@@ -154,7 +165,6 @@
         control.gainNode?.gain.setValueAtTime(vol, audioCtx.currentTime + 0.05);
       });
     }
-    console.log(controls);
   </script>
 </body>
 </html>
