@@ -82,10 +82,16 @@
     const controls = [null];
 
 
+    // -------------------------------------------------------------------------
+
+
     function updateControlFreqs(newFundamentalHz) {
       controls.forEach(control => {
         if (control) {
           control.frequency = newFundamentalHz * control.partial;
+          control.oscillatorNode?.frequency.setValueAtTime(
+            control.frequency, audioCtx.currentTime + 0.05
+          );
         }
       });
     }
@@ -115,6 +121,9 @@
     }
 
 
+    // -------------------------------------------------------------------------
+
+
     myButton.addEventListener("click", () => {
       isPlaying = !isPlaying;
       if (isPlaying) {
@@ -132,6 +141,17 @@
         stop();
       } 
     });
+
+
+    fundamentalInput.addEventListener("input", () => {
+      const value = parseInt(fundamentalInput.value);
+      if (!isNaN(value)) {
+        updateControlFreqs(value);
+      }
+    })
+
+
+    // -------------------------------------------------------------------------
 
 
     for (i = 1; i <= NUM_PARTIALS; i++) {
