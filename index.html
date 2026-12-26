@@ -64,6 +64,7 @@
 
   <script>
     const NUM_PARTIALS = 16;
+    const AUDIO_DT_SEC = 0.02;
     const audioCtx = new AudioContext();
     let isPlaying = false;
     let fundamentalHz = 110;
@@ -90,7 +91,7 @@
         if (control) {
           control.frequency = newFundamentalHz * control.partial;
           control.oscillatorNode?.frequency.setValueAtTime(
-            control.frequency, audioCtx.currentTime + 0.05
+            control.frequency, audioCtx.currentTime + AUDIO_DT_SEC
           );
         }
       });
@@ -183,7 +184,8 @@
       slider.addEventListener("input", (event) => {
         const vol = slider.value;
         control.amplitude = vol;
-        control.gainNode?.gain.setValueAtTime(vol, audioCtx.currentTime + 0.05);
+        control.gainNode?.gain
+          .linearRampToValueAtTime(vol, audioCtx.currentTime + AUDIO_DT_SEC);
 
         const valueBox = controlContainer.querySelector(".js-control__value");
         valueBox.textContent = `Value: ${vol}`;
