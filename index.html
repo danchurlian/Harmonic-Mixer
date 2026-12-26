@@ -58,6 +58,7 @@
         step="0.025"
         value="1"
         />
+      <div class="js-control__value">Value: 0</div>
     </div>
   </div>
 
@@ -160,9 +161,12 @@
       controls.push(control);
 
       slider.addEventListener("input", (event) => {
-        const vol = event.target.value;
+        const vol = slider.value;
         control.amplitude = vol;
         control.gainNode?.gain.setValueAtTime(vol, audioCtx.currentTime + 0.05);
+
+        const valueBox = controlContainer.querySelector(".js-control__value");
+        valueBox.textContent = `Value: ${vol}`;
       });
     }
   </script>
