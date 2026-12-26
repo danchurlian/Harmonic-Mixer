@@ -86,6 +86,26 @@
     // -------------------------------------------------------------------------
 
 
+    function controlSetVolume(control, volume) {
+      if (control && volume) {
+        control.amplitude = volume;
+        control.gainNode?.gain
+          .linearRampToValueAtTime(volume, audioCtx.currentTime + AUDIO_DT_SEC);
+      }
+    }
+
+
+    function setVolumesByPreset(volumes) {
+      if (volumes.length() != 16) {
+        console.err("cannot do this");
+      } else {
+        for (let i = 0; i < volumes.length(); i++) {
+          controlSetVolume(controls[i], volumes[i]);
+        }
+      }
+    }
+
+
     function updateControlFreqs(newFundamentalHz) {
       controls.forEach(control => {
         if (control) {
@@ -160,6 +180,7 @@
 
       const controlContainer = controlContainerTemplate.cloneNode(true);
       controlContainer.classList.remove("hidden");
+
       const label = controlContainer.querySelector("label");
       label.textContent = `${i}`;
       label.style = "display: block";
@@ -182,13 +203,14 @@
       controls.push(control);
 
       slider.addEventListener("input", (event) => {
-        const vol = slider.value;
-        control.amplitude = vol;
-        control.gainNode?.gain
-          .linearRampToValueAtTime(vol, audioCtx.currentTime + AUDIO_DT_SEC);
+        const vol = parseFloat(slider.value);
+        if (vol) {
+          controlSetVolume(control, vol);
 
-        const valueBox = controlContainer.querySelector(".js-control__value");
-        valueBox.textContent = `Value: ${vol}`;
+          // update text
+          const valueBox = controlContainer.querySelector(".js-control__value");
+          valueBox.textContent = `Value: ${vol}`;
+        }
       });
     }
   </script>
